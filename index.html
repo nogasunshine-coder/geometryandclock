@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>משימה בחלל: זוויות ושעונים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful space mission for a 3rd grader, hands-on and encouraging
+   IDEA: a rocket travelling between two planets – the angle planet and the clock planet
+   PICTURE: big interactive figures – angles you turn with a finger, clocks you set by dragging
+   COLOUR and TYPE: night-sky navy, neon cyan, pink and sun-yellow; Varela Round, large
+   LAYOUT: one centered column, one task per screen, robot helper on top
+   iOS 12 safe: no flex gap, no inset, no pointer events, touch + mouse handlers */
+:root{--sky1:#0b1640;--sky2:#2a1660;--ink:#1b2350;--cyan:#22d3ee;--cyan-d:#0891b2;--pink:#f472b6;--pink-d:#db2777;--sun:#fde047;--sun-d:#eab308;--card:#fff;--soft:#5b6390;--ok:#10b981;--ok-l:#d1fae5}
+*{box-sizing:border-box;min-width:0}
+html{font-size:18px}
+body{margin:0;min-height:100vh;font-family:'Varela Round','Rubik',system-ui,sans-serif;color:#fff;background-color:var(--sky1);background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 90px 120px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 160px 60px,#cbd5ff 50%,transparent 51%),radial-gradient(1px 1px at 230px 170px,#fff 50%,transparent 51%),linear-gradient(180deg,var(--sky1),var(--sky2));background-size:260px 220px,260px 220px,260px 220px,260px 220px,100% 100%;background-attachment:fixed;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation;border:0;background:none}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
+header{position:-webkit-sticky;position:sticky;top:0;z-index:20;background:rgba(11,22,64,.92);border-bottom:2px solid rgba(34,211,238,.4)}
+.bar{max-width:640px;margin:0 auto;padding:10px 14px;display:flex;align-items:center}
+.bar>*+*{margin-right:10px}
+.brand{flex:1;font-size:1.05rem;color:var(--cyan)}
+.icon-btn{min-width:52px;height:50px;border-radius:16px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);font-size:1.1rem;padding:0 12px;color:#fff}
+.icon-btn:active{-webkit-transform:scale(.95);transform:scale(.95)}
+#starNum{margin-right:6px}
+.hero{text-align:center;padding:22px 10px 8px}
+.hero .rk{font-size:4.2rem;display:inline-block;-webkit-animation:floaty 2.6s ease-in-out infinite;animation:floaty 2.6s ease-in-out infinite}
+h1{font-size:2rem;margin:6px 0;color:var(--sun);font-weight:400;line-height:1.15}
+.lead{font-size:1.05rem;color:#dbe2ff;margin:0 0 12px;line-height:1.5}
+.planet{margin:18px 0;border-radius:28px;padding:16px 14px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.18)}
+.ph{display:flex;align-items:center;margin-bottom:12px}
+.orb{width:62px;height:62px;border-radius:50%;flex:none;margin-left:12px;position:relative;box-shadow:inset -8px -8px 0 rgba(0,0,0,.18)}
+.orb.g{background:radial-gradient(circle at 35% 35%,#c4b5fd,#7c3aed)}
+.orb.c{background:radial-gradient(circle at 35% 35%,#fed7aa,#f97316)}
+.orb:after{content:'';position:absolute;left:-12px;right:-12px;top:26px;height:10px;border-radius:50%;border:3px solid rgba(255,255,255,.55);-webkit-transform:rotate(-14deg);transform:rotate(-14deg)}
+.ph b{font-size:1.35rem;display:block;font-weight:400}
+.ph small{color:#c7cdf5;font-size:.9rem}
+.sts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:10px;gap:10px}
+.st{background:#fff;color:var(--ink);border-radius:22px;padding:14px 8px;min-height:118px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.25);position:relative;display:block;width:100%}
+.st:active{-webkit-transform:translateY(3px);transform:translateY(3px);box-shadow:none}
+.st .e{font-size:2.2rem;display:block;margin-bottom:6px}
+.st b{font-size:1.05rem;font-weight:400;display:block;line-height:1.25}
+.st.test{background:linear-gradient(135deg,#fef9c3,#fde68a)}
+.st .dn{position:absolute;top:6px;left:6px;background:var(--ok);color:#fff;border-radius:999px;font-size:.75rem;padding:2px 8px}
+/* task */
+.top{display:flex;align-items:center;margin:12px 0 6px}
+.back{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 12px;font-size:.95rem;color:#fff;flex:none;margin-left:10px}
+.track{position:relative;flex:1;height:14px;margin:0 22px 0 6px;border-radius:999px;background:rgba(255,255,255,.15)}
+.fill{position:absolute;top:0;bottom:0;right:0;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--cyan));-webkit-transition:width .5s;transition:width .5s}
+.rkt{position:absolute;top:-15px;font-size:1.5rem;-webkit-transition:right .5s;transition:right .5s;-webkit-transform:translateX(50%) rotate(-90deg);transform:translateX(50%) rotate(-90deg)}
+.moon{font-size:1.6rem;flex:none;margin-right:8px}
+.count{text-align:center;color:#c7cdf5;font-size:.85rem;margin:4px 0 8px}
+.robot{display:flex;align-items:flex-end;margin:6px 0 10px}
+.bot{font-size:3rem;flex:none;margin-left:8px;line-height:1}
+.bot.wig{-webkit-animation:wig .5s;animation:wig .5s}
+.bubble{flex:1;background:#fff;color:var(--ink);border-radius:22px 22px 6px 22px;padding:12px 14px;font-size:1.2rem;line-height:1.45;position:relative}
+.bubble.hint{background:#fff7d6;border:3px solid var(--sun)}
+.bubble.yay{background:var(--ok-l);border:3px solid var(--ok)}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:16px 14px;box-shadow:0 6px 0 rgba(0,0,0,.25);-webkit-animation:rise .35s ease-out both;animation:rise .35s ease-out both}
+.fig{position:relative;width:100%;height:0;margin:0 auto}
+.fig>svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block;overflow:visible}
+.fig.r62{padding-bottom:62%}.fig.r92{padding-bottom:92%}.fig.r67{padding-bottom:67%}
+.fig.clockbox{max-width:300px;padding-bottom:0;height:auto}
+.clockbox .in{position:relative;width:100%;height:0;padding-bottom:100%}
+.clockbox .in>svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.ray{stroke:var(--ink);stroke-width:5;stroke-linecap:round;fill:none}
+.ray2{stroke:#2563eb;stroke-width:6;stroke-linecap:round}
+.arc{stroke:var(--pink-d);stroke-width:3;fill:none}
+.arc.gray{stroke:#a3a8c8;stroke-width:2.5}
+.vtx{fill:var(--ink)}
+.hint-sq{stroke:#f97316;stroke-width:3;stroke-dasharray:7 5;fill:rgba(249,115,22,.08)}
+.ref{stroke:#a3a8c8;stroke-width:5;stroke-dasharray:9 7;stroke-linecap:round}
+.hit{fill:transparent;stroke:transparent;cursor:pointer}
+.armhit{stroke:transparent;stroke-width:28;stroke-linecap:round;cursor:pointer}
+.armon{stroke:#2563eb!important}
+.vtxon{fill:var(--pink-d)}
+.handle{fill:var(--cyan);stroke:#fff;stroke-width:3}
+.poly{fill:#e0e7ff;stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
+.corner{fill:#fff;stroke:#8b93c4;stroke-width:2.5}
+.corner.sel{fill:var(--pink);stroke:var(--pink-d)}
+.cface{fill:#fff;stroke:var(--ink);stroke-width:6}
+.tick{stroke:#9aa1c9;stroke-width:1.5}.tick.b{stroke:var(--ink);stroke-width:3}
+.num{font-size:19px;fill:var(--ink);text-anchor:middle;font-family:'Varela Round',sans-serif}
+.hh{stroke:#e11d48;stroke-width:9;stroke-linecap:round}
+.mh{stroke:#2563eb;stroke-width:5.5;stroke-linecap:round}
+.cdot{fill:var(--ink)}
+.prompt{font-size:1.3rem;line-height:1.45;margin:4px 0 12px;text-align:center}
+.t{direction:ltr;unicode-bidi:embed;display:inline-block;font-weight:700}
+.digital{display:inline-block;direction:ltr;background:#111a3a;color:#5eead4;border-radius:14px;padding:6px 16px;font-size:2rem;letter-spacing:2px;font-family:'Courier New',monospace;font-weight:700;box-shadow:inset 0 0 0 3px #334155}
+.center{text-align:center}
+.opts{display:grid;grid-gap:10px;gap:10px;margin-top:12px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{background:#fff;color:var(--ink);border:3px solid #c7d2fe;border-radius:20px;min-height:64px;padding:10px 12px;font-size:1.2rem;line-height:1.35;box-shadow:0 4px 0 #c7d2fe;width:100%;display:block;text-align:center}
+.opt:active{-webkit-transform:translateY(3px);transform:translateY(3px);box-shadow:none}
+.opt.tried{opacity:.4;box-shadow:none}
+.opt.right{background:var(--ok-l);border-color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+.opt .digital{font-size:1.5rem;padding:4px 12px}
+.opt.pic{padding:6px}
+.lbl{display:block;font-size:1.3rem;margin-top:2px;color:var(--pink-d)}
+.glow{-webkit-animation:glow 1.4s ease-in-out infinite;animation:glow 1.4s ease-in-out infinite;border-color:var(--sun-d)!important}
+.shake{-webkit-animation:shake .45s ease-in-out;animation:shake .45s ease-in-out}
+.slots{display:flex;justify-content:center;margin:8px 0 4px;direction:rtl}
+.slot{width:52px;height:56px;border-radius:14px;border:3px dashed #a5b4fc;margin:0 4px;font-size:1.7rem;line-height:50px;text-align:center;color:var(--pink-d);background:#f5f7ff}
+.btnrow{display:flex;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btnrow>button{margin:4px}
+.act{background:var(--pink);color:#fff;border-radius:18px;min-height:56px;padding:0 22px;font-size:1.2rem;box-shadow:0 4px 0 var(--pink-d)}
+.act:active{-webkit-transform:translateY(3px);transform:translateY(3px);box-shadow:none}
+.act.alt{background:#eef2ff;color:var(--ink);box-shadow:0 4px 0 #c7d2fe}
+.fine{background:#eef2ff;color:var(--ink);border-radius:14px;min-height:48px;min-width:64px;padding:0 10px;font-size:1rem;box-shadow:0 3px 0 #c7d2fe}
+.sent{font-size:1.35rem;line-height:2.2;text-align:center;margin:6px 0}
+.blank{display:inline-block;min-width:3.2em;border-bottom:4px solid var(--cyan-d);background:#ecfeff;border-radius:10px 10px 0 0;padding:0 8px;margin:0 4px;font-weight:700;direction:ltr;min-height:1.6em;vertical-align:middle;line-height:1.6}
+.blank.on{background:#cffafe;box-shadow:0 0 0 3px var(--cyan)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:8px;gap:8px;max-width:300px;margin:12px auto 0;direction:ltr}
+.kp button{background:#eef2ff;color:var(--ink);border-radius:16px;min-height:56px;font-size:1.5rem;box-shadow:0 3px 0 #c7d2fe}
+.kp button:active{-webkit-transform:translateY(3px);transform:translateY(3px);box-shadow:none}
+.kp .ok{background:var(--pink);color:#fff;box-shadow:0 3px 0 var(--pink-d);font-size:1.15rem}
+.good{margin-top:14px;background:var(--ok-l);border:3px solid var(--ok);border-radius:22px;padding:12px;text-align:center;color:var(--ink);-webkit-animation:rise .3s both;animation:rise .3s both}
+.good .x{font-size:1.05rem;margin-top:4px;line-height:1.45}
+.next{margin-top:10px;width:100%;background:var(--ok);color:#fff;border-radius:20px;min-height:62px;font-size:1.3rem;box-shadow:0 5px 0 #047857}
+.next:active{-webkit-transform:translateY(4px);transform:translateY(4px);box-shadow:none}
+.more{font-size:.9rem;color:var(--soft);text-align:center;margin-top:8px}
+.end{text-align:center;padding:24px 12px}
+.end .big{font-size:5rem;display:inline-block}
+.launch{-webkit-animation:launch 1.6s ease-in both;animation:launch 1.6s ease-in both}
+.end h2{font-size:1.8rem;color:var(--sun);margin:8px 0;font-weight:400}
+.end p{font-size:1.15rem;margin:6px 0;color:#e6e9ff}
+.badge{display:inline-block;background:var(--sun);color:var(--ink);border-radius:999px;padding:8px 18px;font-size:1.15rem;margin:10px 0}
+.ghost{margin-top:10px;width:100%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);border-radius:20px;min-height:54px;font-size:1.1rem;color:#fff}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(5,10,30,.7);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.sheet{background:#fff;color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:28px;padding:18px;-webkit-animation:rise .3s both;animation:rise .3s both}
+.sheet h2{margin:0 0 8px;font-weight:400}
+.bds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:8px;gap:8px;margin:10px 0}
+.bd{border:2px solid #e0e7ff;border-radius:16px;padding:10px 6px;text-align:center;font-size:.95rem}
+.bd .e{font-size:1.8rem;display:block}
+.bd.off{opacity:.45}.bd.on{border-color:var(--sun-d);background:#fefce8}
+.reset{color:var(--soft);text-decoration:underline;font-size:.9rem;margin-top:12px;min-height:44px}
+#fx{position:fixed;top:0;left:0;pointer-events:none;z-index:60;width:100%;height:100%}
+@-webkit-keyframes floaty{50%{-webkit-transform:translateY(-8px)}}@keyframes floaty{50%{transform:translateY(-8px)}}
+@-webkit-keyframes shake{20%{-webkit-transform:translateX(-8px)}40%{-webkit-transform:translateX(8px)}60%{-webkit-transform:translateX(-5px)}80%{-webkit-transform:translateX(5px)}}@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@-webkit-keyframes wig{25%{-webkit-transform:rotate(-12deg)}75%{-webkit-transform:rotate(12deg)}}@keyframes wig{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@-webkit-keyframes glow{50%{box-shadow:0 0 0 7px rgba(253,224,71,.6)}}@keyframes glow{50%{box-shadow:0 0 0 7px rgba(253,224,71,.6)}}
+@-webkit-keyframes rise{from{opacity:0;-webkit-transform:translateY(12px)}to{opacity:1;-webkit-transform:none}}@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@-webkit-keyframes launch{0%{-webkit-transform:translateY(40px)}60%{-webkit-transform:translateY(-10px)}100%{-webkit-transform:translateY(0)}}@keyframes launch{0%{transform:translateY(40px)}60%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*{-webkit-animation:none!important;animation:none!important;-webkit-transition:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand">🚀 זוויות ושעונים</div>
+  <button class="icon-btn" id="starBtn" aria-label="הכוכבים שלי">⭐<span id="starNum">0</span></button>
+  <button class="icon-btn" id="muteBtn" aria-label="השתקה">🔊</button>
+</div></header>
+<main class="wrap" id="app"></main>
+<canvas id="fx"></canvas>
+<script>
+window.onerror=function(m,s,l,c){var a=document.getElementById('app');if(a)a.innerHTML='<div style="background:#fff6cc;color:#1b2350;border-radius:20px;padding:16px;margin-top:20px;font-size:16px;direction:ltr;text-align:left;word-break:break-word"><b style="display:block;direction:rtl;text-align:right;font-size:18px;margin-bottom:8px">אופס, משהו לא נטען 🙈 צלמי את המסך ושלחי</b>'+String(m).replace(/</g,'&lt;')+' (line '+l+':'+c+')</div>'};
+</script>
+<script>
+(function(){
+'use strict';
+// ================= עזרים =================
+const app=document.getElementById('app');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>(n<10?'0':'')+n;
+const fmt=(h,m)=>h+':'+p2(m);
+const T=(h,m)=>'<span class="t">'+fmt(h,m)+'</span>';
+const n1=v=>Math.round(v*10)/10;
+function shakeEl(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+
+// ================= שמירה =================
+const KEY='space-angles-clocks-v1';
+let save={stars:0,done:[],muted:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save=Object.assign({},save,s)}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+
+// ================= צלילים =================
+let ac=null;
+function tone(f,st,d,type,v){type=type||'triangle';v=v||.12;try{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A()}if(ac.state==='suspended')ac.resume();const t=ac.currentTime+st,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+const snd={
+ tap:()=>{if(!save.muted)tone(660,0,.07,'triangle',.06)},
+ tick:()=>{if(!save.muted)tone(1200,0,.03,'square',.02)},
+ ok:()=>{if(save.muted)return;[523,659,784,1046].forEach((f,i)=>tone(f,i*.08,.26))},
+ no:()=>{if(save.muted)return;tone(330,0,.16,'sine',.08);tone(262,.13,.26,'sine',.07)},
+ win:()=>{if(save.muted)return;[392,523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,i*.1,.3))}
+};
+
+// ================= קונפטי =================
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(n){n=n||60;if(reduce)return;cv.width=innerWidth;cv.height=innerHeight;const cols=['#fde047','#22d3ee','#f472b6','#a78bfa','#34d399','#fb923c'];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=4+Math.random()*7;parts.push({x:innerWidth/2,y:innerHeight*.45,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-5,r:5+Math.random()*6,c:cols[i%cols.length],star:Math.random()<.6,rot:Math.random()*6,life:90+Math.random()*40})}if(!raf)loop()}
+function starShape(x,y,r){cx.beginPath();for(let i=0;i<10;i++){const rr=i%2?r/2.2:r,a=i*Math.PI/5-Math.PI/2;cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}cx.closePath();cx.fill()}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life-->0);parts.forEach(p=>{p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=.1;cx.globalAlpha=Math.min(1,p.life/30);cx.fillStyle=p.c;if(p.star)starShape(p.x,p.y,p.r);else{cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}});cx.globalAlpha=1;raf=parts.length?requestAnimationFrame(loop):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+function bigBurst(){burst(90);setTimeout(()=>burst(70),350);setTimeout(()=>burst(70),700)}
+
+// ================= ציור זוויות =================
+const TYPES=['acute','right','obtuse','straight'];
+const TN={acute:'חדה',right:'ישרה',obtuse:'קהה',straight:'שטוחה'};
+const TNP={acute:'חדות',right:'ישרות',obtuse:'קהות',straight:'שטוחות'};
+const typeOf=d=>d<88?'acute':d<=92?'right':d<177?'obtuse':'straight';
+function P(cx,cy,L,deg){const r=deg*Math.PI/180;return [cx+L*Math.cos(r),cy-L*Math.sin(r)]}
+function ln(a,b,cls,extra){return '<line x1="'+n1(a[0])+'" y1="'+n1(a[1])+'" x2="'+n1(b[0])+'" y2="'+n1(b[1])+'" class="'+cls+'" '+(extra||'')+'/>'}
+function mark(cx,cy,a1,a2,r,cls,id){
+ const d=a2-a1;const ida=id?' id="'+id+'"':'';
+ if(Math.abs(d-90)<1.6){const p=P(cx,cy,r*.62,a1),q=P(cx,cy,r*.62,a2),c=[p[0]+q[0]-cx,p[1]+q[1]-cy];return '<path'+ida+' d="M'+n1(p[0])+','+n1(p[1])+' L'+n1(c[0])+','+n1(c[1])+' L'+n1(q[0])+','+n1(q[1])+'" class="'+cls+'"/>'}
+ const p=P(cx,cy,r,a1),q=P(cx,cy,r,a2);return '<path'+ida+' d="M'+n1(p[0])+','+n1(p[1])+' A'+r+','+r+' 0 '+(d>180?1:0)+' 0 '+n1(q[0])+','+n1(q[1])+'" class="'+cls+'"/>'}
+function rotFor(deg){return deg>=177?R(-15,15):90-deg/2+R(-25,25)}
+// returns svg inner parts for an angle
+function angleParts(deg,rot,L1,L2,cx,cy){const a=P(cx,cy,L1,rot),b=P(cx,cy,L2,rot+deg);return {a:a,b:b,svg:ln([cx,cy],a,'ray')+ln([cx,cy],b,'ray')+mark(cx,cy,rot,rot+deg,28,'arc')+'<circle cx="'+cx+'" cy="'+cy+'" r="5" class="vtx"/>'}}
+function angleSVG(deg,rot,L1,L2,extra){const cy=deg>=170?118:150;const ap=angleParts(deg,rot,L1||115,L2||115,150,cy);return '<div class="fig r67"><svg viewBox="0 0 300 200">'+ap.svg+(extra?extra(150,cy,rot):'')+'</svg></div>'}
+function rightHint(cx,cy,rot){const p=P(cx,cy,62,rot),q=P(cx,cy,62,rot+90),c=[p[0]+q[0]-cx,p[1]+q[1]-cy];return '<path id="rh" display="none" d="M'+n1(cx)+','+n1(cy)+' L'+n1(p[0])+','+n1(p[1])+' L'+n1(c[0])+','+n1(c[1])+' L'+n1(q[0])+','+n1(q[1])+' Z" class="hint-sq"/>'}
+
+// ================= ציור שעון =================
+function CP(L,a){const r=a*Math.PI/180;return [120+L*Math.sin(r),120-L*Math.cos(r)]}
+function clockSVG(h,m,id){
+ let s='<svg viewBox="0 0 240 240"'+(id?' id="'+id+'"':'')+'><circle cx="120" cy="120" r="112" class="cface"/>';
+ for(let i=0;i<60;i++){const b=i%5===0;s+=ln(CP(b?98:104,i*6),CP(108,i*6),'tick'+(b?' b':''))}
+ for(let k=1;k<=12;k++){const p=CP(83,k*30);s+='<text x="'+n1(p[0])+'" y="'+n1(p[1]+7)+'" class="num">'+k+'</text>'}
+ const ha=((h%12)+m/60)*30,ma=m*6;
+ s+=ln([120,120],CP(52,ha),'hh',id?'id="'+id+'h"':'')+ln([120,120],CP(84,ma),'mh',id?'id="'+id+'m"':'')+'<circle cx="120" cy="120" r="7" class="cdot"/></svg>';
+ return s}
+const clockBox=(h,m,id,max)=>'<div class="fig clockbox" style="max-width:'+(max||280)+'px"><div class="in">'+clockSVG(h,m,id)+'</div></div>';
+
+// ================= מצולעים =================
+const SHAPES=[
+ {n:'ריבוע',p:[[12,12],[88,12],[88,88],[12,88]]},
+ {n:'מלבן',p:[[5,28],[95,28],[95,72],[5,72]]},
+ {n:'משולש',p:[[10,10],[90,10],[10,80]]},
+ {n:'משולש',p:[[10,10],[90,10],[55,85]]},
+ {n:'משולש',p:[[5,20],[95,20],[30,48]]},
+ {n:'טרפז',p:[[5,15],[95,15],[70,75],[30,75]]},
+ {n:'מקבילית',p:[[5,20],[68,20],[95,75],[32,75]]},
+ {n:'משושה',p:(function(){const a=[];for(let i=0;i<6;i++){const r=i*60*Math.PI/180;a.push([50+44*Math.cos(r),50+44*Math.sin(r)])}return a})()},
+ {n:'מחומש',p:[[15,8],[85,8],[85,55],[50,92],[15,55]]},
+ {n:'מחומש',p:[[10,10],[80,10],[80,68],[55,90],[10,90]]}
+];
+function polyInfo(sh){
+ let pts=sh.p.map(q=>q.slice());if(Math.random()<.5)pts=pts.map(q=>[100-q[0],q[1]]);
+ const n=pts.length;const angs=pts.map((v,i)=>{const a=pts[(i-1+n)%n],b=pts[(i+1)%n];const u=[a[0]-v[0],a[1]-v[1]],w=[b[0]-v[0],b[1]-v[1]];const c=(u[0]*w[0]+u[1]*w[1])/(Math.sqrt(u[0]*u[0]+u[1]*u[1])*Math.sqrt(w[0]*w[0]+w[1]*w[1]));return Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI});
+ const types=angs.map(typeOf);const cnt={acute:0,right:0,obtuse:0,straight:0};types.forEach(t=>cnt[t]++);
+ return {n:sh.n,pts:pts,angs:angs,types:types,cnt:cnt}}
+function polySVG(info,tap){
+ const X=x=>30+x*1.8,Y=y=>200-y*1.8;const pts=info.pts;const n=pts.length;
+ let s='<div class="fig r92"><svg viewBox="0 0 240 220"><polygon points="'+pts.map(q=>n1(X(q[0]))+','+n1(Y(q[1]))).join(' ')+'" class="poly"/>';
+ pts.forEach((v,i)=>{const a=pts[(i-1+n)%n],b=pts[(i+1)%n];let a1=Math.atan2(a[1]-v[1],a[0]-v[0])*180/Math.PI,a2=Math.atan2(b[1]-v[1],b[0]-v[0])*180/Math.PI;let d=(a2-a1+720)%360;if(d>180){const t=a1;a1=a2;d=360-d}s+=mark(X(v[0]),Y(v[1]),a1,a1+d,20,'arc gray')});
+ if(tap)pts.forEach((v,i)=>{s+='<circle cx="'+n1(X(v[0]))+'" cy="'+n1(Y(v[1]))+'" r="13" class="corner" data-i="'+i+'"/><circle cx="'+n1(X(v[0]))+'" cy="'+n1(Y(v[1]))+'" r="24" class="hit" data-i="'+i+'"/>'});
+ return s+'</svg></div>'}
+
+// ================= גרירה (מגע + עכבר, מתאים ל-iOS 12) =================
+function svgPoint(svg,e){const t=e.touches&&e.touches.length?e.touches[0]:(e.changedTouches&&e.changedTouches.length?e.changedTouches[0]:e);const pt=svg.createSVGPoint();pt.x=t.clientX;pt.y=t.clientY;const m=svg.getScreenCTM();return m?pt.matrixTransform(m.inverse()):{x:0,y:0}}
+function draggable(svg,onStart,onMove){
+ let on=false;
+ const st=e=>{on=true;if(e.cancelable)e.preventDefault();const p=svgPoint(svg,e);onStart(p)};
+ const mv=e=>{if(!on)return;if(e.cancelable)e.preventDefault();onMove(svgPoint(svg,e))};
+ const en=()=>{on=false};
+ svg.addEventListener('touchstart',st,{passive:false});svg.addEventListener('touchmove',mv,{passive:false});svg.addEventListener('touchend',en);svg.addEventListener('touchcancel',en);
+ svg.addEventListener('mousedown',st);window.addEventListener('mousemove',mv);window.addEventListener('mouseup',en);
+ return ()=>{window.removeEventListener('mousemove',mv);window.removeEventListener('mouseup',en)}}
+let cleanup=[];
+function tapOn(el,fn){let tch=false;el.addEventListener('touchend',e=>{tch=true;if(e.cancelable)e.preventDefault();fn()},{passive:false});el.addEventListener('click',()=>{if(tch){tch=false;return}fn()})}
+
+// ================= תבניות משימה =================
+// כל מחולל מחזיר {say, html, setup(el,api)}; api.ok(explain), api.bad(hint)
+function mc(o){ // o:{say,top,opts:[{t,v}],ok,hint,hint2,x,two,pic}
+ const opts=o.noShuffle?o.opts:shuffle(o.opts);
+ const html=(o.top||'')+'<div class="opts '+(o.two?'two':'')+'">'+opts.map((q,i)=>'<button class="opt'+(o.pic?' pic':'')+'" data-i="'+i+'">'+q.t+'</button>').join('')+'</div>';
+ return {say:o.say,html:html,setup:(el,api)=>{const tried=[];el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(api.done())return;const q=opts[+b.dataset.i];if(tried.indexOf(+b.dataset.i)>=0)return;snd.tap();
+  if(q.v===o.ok){b.classList.add('right');api.ok(o.x)}else{tried.push(+b.dataset.i);b.classList.add('tried');shakeEl(b);const w=api.bad(typeof o.hint==='function'?o.hint(q):o.hint, o.hint2);if(w>=2)el.querySelectorAll('.opt').forEach((bb,i)=>{if(opts[i].v===o.ok)bb.classList.add('glow')})}})}}}
+
+function keypad(o){ // o:{say,top,parts:[str|{a}],hint,hint2,x}
+ let bi=0;const html=(o.top||'')+'<div class="sent">'+o.parts.map(q=>typeof q==='string'?esc(q):'<span class="blank" data-b="'+(bi++)+'"></span>').join('')+'</div><div class="kp">'+[1,2,3,4,5,6,7,8,9].map(d=>'<button data-d="'+d+'">'+d+'</button>').join('')+'<button data-d="del">⌫</button><button data-d="0">0</button><button data-d="go" class="ok">בדקי ✓</button></div>';
+ const ans=o.parts.filter(q=>typeof q!=='string').map(q=>String(q.a));
+ return {say:o.say,html:html,setup:(el,api)=>{const vals=ans.map(()=>'');let cur=0;const bl=el.querySelectorAll('.blank');
+  const draw=()=>bl.forEach((b,i)=>{b.textContent=vals[i]||' ';b.classList.toggle('on',i===cur&&!api.done())});draw();
+  bl.forEach((b,i)=>b.onclick=()=>{if(api.done())return;cur=i;draw()});
+  el.querySelectorAll('.kp button').forEach(b=>b.onclick=()=>{if(api.done())return;const d=b.dataset.d;snd.tap();
+   if(d==='del'){vals[cur]=vals[cur].slice(0,-1)}
+   else if(d==='go'){if(vals.some(v=>v==='')){const e=vals.findIndex(v=>v==='');cur=e;draw();shakeEl(bl[e]);return}
+    const bad=vals.map((v,i)=>v!==ans[i]);if(!bad.some(x=>x)){draw();api.ok(o.x);return}
+    bad.forEach((x,i)=>{if(x){shakeEl(bl[i]);vals[i]=''}});cur=bad.indexOf(true);api.bad(o.hint,o.hint2)}
+   else{if(vals[cur].length<3)vals[cur]+=d;if(vals[cur].length>=String(ans[cur]).length&&cur<ans.length-1&&vals[cur+1]==='')cur++}
+   draw()})}}}
+
+// ----- כוכב הזוויות -----
+function gIsAngle(){
+ const v=pick(['yes','gap','curve','yes','curve2','gap']);const deg=R(35,150),rot=rotFor(deg),cy=150,cx=150;
+ let svg='';const a=P(cx,cy,115,rot),b=P(cx,cy,115,rot+deg);
+ if(v==='yes')svg=angleParts(deg,rot,115,115,cx,cy).svg;
+ if(v==='gap'){const s2=P(cx,cy,34,rot+deg);svg=ln([cx,cy],a,'ray')+ln(s2,b,'ray')}
+ if(v==='curve'||v==='curve2'){const m=P(cx,cy,70,rot+deg+(v==='curve'?28:-28));svg=ln([cx,cy],a,'ray')+'<path d="M'+cx+','+cy+' Q'+n1(m[0])+','+n1(m[1])+' '+n1(b[0])+','+n1(b[1])+'" class="ray"/>'}
+ const yes=v==='yes';
+ return mc({say:'האם זו זווית?',top:'<div class="fig r67"><svg viewBox="0 0 300 200">'+svg+'</svg></div>',noShuffle:true,two:true,
+  opts:[{t:'כן, זו זווית 👍',v:'y'},{t:'לא, זו לא זווית',v:'n'}],ok:yes?'y':'n',
+  hint:v==='gap'?'בדקי: האם שני הקווים נפגשים באותה נקודה? בזווית הם חייבים להיפגש בקדקוד.':v==='yes'?'שני קווים ישרים שיוצאים מאותה נקודה – זו בדיוק זווית!':'בדקי: האם שני הקווים ישרים? השוקיים של זווית הן קווים ישרים.',
+  x:yes?'שתי שוקיים ישרות שנפגשות בקדקוד אחד ✓':v==='gap'?'נכון! הקווים לא נפגשים – אין קדקוד.':'נכון! אחד הקווים עקום – זו לא זווית.'})}
+function gParts(){
+ const want=pick(['v','a','v','a']);const deg=R(40,140),rot=rotFor(deg),cx=150,cy=150;const a=P(cx,cy,115,rot),b=P(cx,cy,115,rot+deg);
+ const svg=ln([cx,cy],a,'ray','id="ra"')+ln([cx,cy],b,'ray','id="rb"')+mark(cx,cy,rot,rot+deg,28,'arc')+'<circle cx="'+cx+'" cy="'+cy+'" r="7" class="vtx" id="vv"/>'+ln([cx,cy],a,'armhit','data-p="a" data-k="ra"')+ln([cx,cy],b,'armhit','data-p="a" data-k="rb"')+'<circle cx="'+cx+'" cy="'+cy+'" r="26" class="hit" data-p="v"/>';
+ return {say:want==='v'?'געי בקדקוד של הזווית 👆':'געי באחת השוקיים של הזווית 👆',html:'<div class="fig r67"><svg viewBox="0 0 300 200">'+svg+'</svg></div>',setup:(el,api)=>{
+  el.querySelectorAll('[data-p]').forEach(h=>{tapOn(h,()=>{if(api.done())return;snd.tap();const p=h.getAttribute('data-p');
+   if(p===want){if(p==='v')el.querySelector('#vv').setAttribute('class','vtxon');else el.querySelector('#'+h.getAttribute('data-k')).setAttribute('class','ray armon');api.ok(p==='v'?'הקדקוד הוא הנקודה שבה שתי השוקיים נפגשות.':'השוקיים הן שני הקווים הישרים של הזווית.')}
+   else api.bad(want==='v'?'הקדקוד הוא הנקודה שבה שני הקווים נפגשים 📍':'השוק היא אחד הקווים הישרים – לא הנקודה באמצע')})})}}}
+function gNames(){const q=pick([
+ {s:'איך קוראים לנקודה שבה שני הקווים של הזווית נפגשים?',o:['קדקוד','שוק','מחוג','מספר'],ok:'קדקוד',h:'זו הנקודה ה"חדה" של הזווית – מתחילה באות ק'},
+ {s:'איך קוראים לשני הקווים הישרים שיוצרים זווית?',o:['שוקיים','קדקודים','מחוגים','עיגולים'],ok:'שוקיים',h:'כמו שתי רגליים – שוק ימין ושוק שמאל 🦵'},
+ {s:'כמה שוקיים יש לכל זווית?',o:['2','1','3','4'],ok:'2',h:'סופרים את הקווים הישרים שיוצאים מהקדקוד'},
+ {s:'כמה קדקודים יש לכל זווית?',o:['1','2','3','4'],ok:'1',h:'יש רק נקודת מפגש אחת'}]);
+ return mc({say:q.s,two:true,opts:q.o.map(t=>({t:t,v:t})),ok:q.ok,hint:q.h})}
+function gClassify(){
+ const ty=pick(TYPES);const deg=ty==='acute'?R(20,75):ty==='right'?90:ty==='obtuse'?R(105,165):180;const rot=rotFor(deg);
+ const o=mc({say:'איזו זווית זו?',top:angleSVG(deg,rot,115,115,(x,y,r)=>rightHint(x,y,r)),noShuffle:true,two:true,opts:TYPES.map(t=>({t:TN[t],v:t})),ok:ty,
+  hint:'השווי לפינה של דף 📄 (זווית ישרה): קטנה ממנה – חדה, בדיוק כמוה – ישרה, גדולה ממנה – קהה, קו ישר – שטוחה.',
+  x:ty==='straight'?'זווית שטוחה נראית כמו קו ישר אחד.':''});
+ const setup=o.setup;o.setup=(el,api)=>{setup(el,{done:api.done,ok:api.ok,bad:(h,h2)=>{const w=api.bad(h,h2);const rh=el.querySelector('#rh');if(rh)rh.removeAttribute('display');return w}})};return o}
+function gClockAngle(){const h=pick([1,2,3,4,5,6,8,9,10,11]);const d=Math.min(h,12-h)*30;const ty=typeOf(d);
+ return mc({say:'איזו זווית יוצרים מחוגי השעון בשעה '+h+':00?',top:clockBox(h,0,null,220),noShuffle:true,two:true,opts:TYPES.map(t=>({t:TN[t],v:t})),ok:ty,hint:'בשעה 3:00 המחוגים יוצרים זווית ישרה. האם כאן הזווית קטנה יותר, גדולה יותר – או קו ישר?'})}
+function gReal(){const q=pick([['הפינה של דף 📄','right'],['הפינה של מסגרת תמונה 🖼️','right'],['ספר פתוח לגמרי ושטוח על השולחן 📖','straight'],['מספריים פתוחים רק קצת ✂️','acute'],['הקצה של משולש פיצה 🍕','acute'],['כיסא נוח שהגב שלו נוטה הרבה אחורה 🏖️','obtuse'],['מחוגי השעון בשעה 6:00 🕕','straight'],['הפינה של שולחן מלבני 🍽️','right']]);
+ return mc({say:'איזו זווית יש ב'+q[0]+'?',noShuffle:true,two:true,opts:TYPES.map(t=>({t:TN[t],v:t})),ok:q[1],hint:'דמייני את הזווית והשווי לפינה של דף 📄'})}
+function builder(target){ // target:{type} or {ref,more}
+ return {html:function(){return '<div class="fig r62"><svg viewBox="0 0 320 200" id="bld">'+(target.ref?ln([160,175],P(160,175,135,target.ref),'ref'):'')+ln([160,175],[300,175],'ray')+'<path id="barc" class="arc"/>'+'<line id="bmv" class="ray2" x1="160" y1="175"/><circle cx="160" cy="175" r="6" class="vtx"/><circle id="bh" r="17" class="handle"/></svg></div><div class="center" style="color:#5b6390;font-size:.95rem">גררי את הכדור הכחול 👆</div><div class="btnrow"><button class="act" id="chk">בדקי ✓</button></div>'},
+ setup:function(el,api){const svg=el.querySelector('#bld');let th=target.start;
+  const draw=()=>{const p=P(160,175,135,th);const mv=el.querySelector('#bmv');mv.setAttribute('x2',n1(p[0]));mv.setAttribute('y2',n1(p[1]));const h=el.querySelector('#bh');h.setAttribute('cx',n1(p[0]));h.setAttribute('cy',n1(p[1]));
+   const tmp=document.createElement('div');tmp.innerHTML='<svg>'+mark(160,175,0,th,34,'arc')+'</svg>';const np=tmp.querySelector('path');const ap=el.querySelector('#barc');ap.setAttribute('d',np.getAttribute('d'))};
+  const set=p=>{if(api.done())return;const dx=p.x-160,dy=175-p.y;let a=Math.atan2(dy,dx)*180/Math.PI;if(a<0)a=dx>=0?0:180;a=Math.round(a);if(Math.abs(a-90)<=4)a=90;if(a>=176)a=180;if(a<6)a=6;if(a!==th){th=a;draw();if(a%10===0)snd.tick()}};
+  cleanup.push(draggable(svg,set,set));draw();
+  el.querySelector('#chk').onclick=()=>{if(api.done())return;snd.tap();const made=typeOf(th);
+   if(target.type){if(made===target.type)api.ok('בנית זווית '+TN[made]+' – בדיוק כמו שביקשו!');else api.bad('בנית זווית '+TN[made]+'. צריך זווית '+TN[target.type]+'. '+TIP[target.type])}
+   else{const okk=target.more?th>target.ref+6:th<target.ref-6;if(okk)api.ok('הזווית הכחולה '+(target.more?'גדולה':'קטנה')+' יותר מהאפורה 👏');else api.bad(target.more?'פתחי את הזווית עוד – הרחיקי את השוק הכחולה מהשוק התחתונה':'סגרי את הזווית – קרבי את השוק הכחולה לשוק התחתונה')}}}}}
+const TIP={acute:'זווית חדה קטנה מפינה של דף – סגרי אותה הרבה.',right:'זווית ישרה היא בדיוק כמו פינה של דף – השוק צריכה לעמוד ישר למעלה ⬆️',obtuse:'זווית קהה גדולה מפינה של דף, אבל עוד לא קו ישר.',straight:'זווית שטוחה נראית כמו קו ישר אחד – הורידי את השוק עד הסוף ⬅️'};
+function gBuild(){const ty=pick(TYPES);const start=ty==='acute'?R(120,160):ty==='obtuse'?R(30,70):pick([40,140]);const b=builder({type:ty,start:start});return {say:'סובבי את השוק הכחולה ובני זווית <b>'+TN[ty]+'</b>',html:b.html(),setup:b.setup}}
+function gBuildCmp(){const ref=R(50,130),more=Math.random()<.5;const b=builder({ref:ref,more:more,start:ref});return {say:'בני זווית <b>'+(more?'גדולה':'קטנה')+'</b> יותר מהזווית האפורה',html:b.html(),setup:b.setup}}
+function smallAngle(deg,L,rot){const cy=deg>=170?118:150;return '<div class="fig r67"><svg viewBox="0 0 300 200">'+angleParts(deg,rot===undefined?rotFor(deg):rot,L,L,150,cy).svg+'</svg></div>'}
+function gCompare(){let d1=R(25,160),d2;do{d2=R(20,165)}while(Math.abs(d1-d2)<28);const big=Math.max(d1,d2);const trick=Math.random()<.6;
+ const L=d=>trick?(d===big?68:125):R(90,120);const askBig=Math.random()<.65;const opts=[{t:smallAngle(d1,L(d1))+'<span class="lbl">א</span>',v:d1},{t:smallAngle(d2,L(d2))+'<span class="lbl">ב</span>',v:d2}];
+ return mc({say:'איזו זווית <b>'+(askBig?'גדולה':'קטנה')+'</b> יותר?',noShuffle:true,two:true,pic:true,opts:opts,ok:askBig?big:Math.min(d1,d2),hint:'גודל הזווית הוא כמה היא <b>פתוחה</b> – לא כמה ארוכות השוקיים! 📏',x:trick?'שימי לב: השוקיים הקצרות לא הופכות את הזווית לקטנה.':''})}
+function gOrder(){const word=pick(['פרח','כלב','דבש','גמל','ספר','חתול','ילדה','עוגה','מטוס']);const n=word.length;let ds=[];while(ds.length<n){const d=R(20,170);if(ds.every(x=>Math.abs(x-d)>=22))ds.push(d)}ds.sort((a,b)=>b-a);
+ const items=shuffle(ds.map((d,i)=>({d:d,l:word[i],L:R(80,125)})));
+ return {say:'געי בזוויות לפי הסדר – <b>מהגדולה לקטנה</b>. איזו מילה תתגלה? 🔤',html:'<div class="slots">'+ds.map(()=>'<div class="slot"></div>').join('')+'</div><div class="opts two">'+items.map((q,i)=>'<button class="opt pic" data-i="'+i+'">'+smallAngle(q.d,q.L)+'<span class="lbl">'+q.l+'</span></button>').join('')+'</div>',
+ setup:(el,api)=>{let k=0;const slots=el.querySelectorAll('.slot');el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(api.done())return;const q=items[+b.dataset.i];if(b.classList.contains('right'))return;snd.tap();
+  if(q.d===ds[k]){b.classList.add('right');slots[k].textContent=q.l;k++;if(k===n)api.ok('גילית את המילה: <b>'+word+'</b>! 🎉')}else{shakeEl(b);api.bad(k===0?'מצאי קודם את הזווית הכי <b>פתוחה</b>':'מבין הזוויות שנשארו – מצאי את הכי פתוחה')}})}}}
+function gTapCorners(){let info,ty;do{info=polyInfo(pick(SHAPES));ty=pick(['acute','right','obtuse'])}while(info.cnt[ty]===0&&Math.random()<.7);
+ return {say:'געי בכל הזוויות ה<b>'+TNP[ty]+'</b> במצולע, ואז לחצי "בדקי"',html:polySVG(info,true)+'<div class="btnrow"><button class="act" id="chk">בדקי ✓</button><button class="act alt" id="none">אין כאלה</button></div>',
+ setup:(el,api)=>{const sel={};el.querySelectorAll('.hit').forEach(h=>tapOn(h,()=>{if(api.done())return;snd.tap();const i=h.getAttribute('data-i');sel[i]=!sel[i];el.querySelector('.corner[data-i="'+i+'"]').setAttribute('class','corner'+(sel[i]?' sel':''))}));
+  const want=info.types.map(t=>t===ty);const check=none=>{if(api.done())return;snd.tap();const got=info.types.map((t,i)=>!!sel[i]);const okk=none?info.cnt[ty]===0:want.every((w,i)=>w===got[i])&&info.cnt[ty]>0;
+   if(okk)api.ok(info.cnt[ty]===0?'נכון! אין כאן אף זווית '+TN[ty]+'.':'מצאת את כל הזוויות ה'+TNP[ty]+'!');else api.bad(none?'הסתכלי שוב – יש כאן לפחות זווית '+TN[ty]+' אחת 🔍':'בדקי כל פינה בעזרת פינה של דף 📄',info.cnt[ty]===0?'רמז: אין במצולע הזה אף זווית '+TN[ty]:'רמז: יש במצולע הזה '+info.cnt[ty]+' '+(info.cnt[ty]===1?'זווית '+TN[ty]:'זוויות '+TNP[ty]))};
+  el.querySelector('#chk').onclick=()=>check(false);el.querySelector('#none').onclick=()=>check(true)}}}
+function gPolyClass(){const info=polyInfo(pick(SHAPES));const c=info.cnt;const ok=c.acute>0?'a':(c.obtuse===0?'r':'o');
+ return mc({say:'לאיזו קבוצה שייך המצולע?',top:polySVG(info,false),noShuffle:true,opts:[{t:'יש לו רק זוויות ישרות ⬜',v:'r'},{t:'יש לו לפחות זווית חדה אחת 🔺',v:'a'},{t:'אין לו זוויות חדות, ויש לו זווית קהה',v:'o'}],ok:ok,hint:'עברי פינה-פינה: האם יש פינה צרה יותר מפינת דף? 📄',x:'במצולע הזה: '+['acute','right','obtuse'].filter(t=>c[t]).map(t=>c[t]+' '+(c[t]===1?TN[t]:TNP[t])).join(', ')})}
+const NUMW={2:'שתי',3:'שלוש',4:'ארבע',5:'חמש',6:'שש'};
+function phrase(n,t){return n===0?'אין אף זווית '+TN[t]:n===1?'יש זווית '+TN[t]+' אחת':'יש בדיוק '+NUMW[n]+' זוויות '+TNP[t]}
+function gStatement(){const info=polyInfo(pick(SHAPES));const t=pick(['acute','right','obtuse']);const real=info.cnt[t];let claim=real;const truth=Math.random()<.5;
+ if(!truth){claim=real+(real===0||Math.random()<.5?1:-1);if(claim>info.pts.length)claim=real-1}
+ const isT=claim===real;
+ return mc({say:'נכון או לא נכון? ✔️ ✖️',top:polySVG(info,false)+'<div class="prompt">ל'+info.n+' שלפנייך '+phrase(claim,t)+'.</div>',noShuffle:true,two:true,opts:[{t:'נכון ✔',v:'t'},{t:'לא נכון ✖',v:'f'}],ok:isT?'t':'f',hint:'ספרי את הזוויות ה'+TNP[t]+' אחת-אחת 🔍',x:'ל'+info.n+' הזה '+phrase(real,t)+'.'})}
+
+// ----- כוכב השעונים -----
+function randTime(any){const h=R(1,12);const m=any&&Math.random()<.4?R(1,59):R(0,11)*5;return [h,m]}
+function distract(h,m){const c=[];const add=(hh,mm)=>{hh=((hh-1+24)%12)+1;mm=(mm+120)%60;if(hh===h&&mm===m)return;if(c.some(x=>x[0]===hh&&x[1]===mm))return;c.push([hh,mm])};
+ add(m>=30?h+1:h-1,m);if(m%5===0&&m>5)add(h,m/5);const mh=Math.round(m/5)%12||12;add(mh,(h%12)*5);add(h,m+15);add(h,m+30);add(h+1,m);add(h-1,m+5);return c.slice(0,3)}
+function cRead(){const t=randTime(true),h=t[0],m=t[1];const opts=[[h,m]].concat(distract(h,m)).map(q=>({t:'<span class="digital">'+fmt(q[0],q[1])+'</span>',v:fmt(q[0],q[1])}));
+ return mc({say:'מה השעה בשעון? ⏰',top:clockBox(h,m,null,250),two:true,opts:opts,ok:fmt(h,m),hint:'המחוג <b style="color:#e11d48">הקצר</b> מראה את השעה, והמחוג <b style="color:#2563eb">הארוך</b> מראה את הדקות. כל מספר = 5 דקות.',hint2:m%5===0?'המחוג הארוך מצביע על '+(m/5||12)+' – כלומר '+m+' דקות. המחוג הקצר '+(m>=30?'עבר את ה-'+h+' ומתקרב ל-'+(h%12+1):'נמצא ליד ה-'+h):'ספרי את הקווים הקטנים: כל קו קטן = דקה אחת'})}
+function cReadRev(){const t=randTime(false),h=t[0],m=t[1];const opts=[[h,m]].concat(distract(h,m)).map(q=>({t:clockBox(q[0],q[1],null,150),v:fmt(q[0],q[1])}));
+ return mc({say:'באיזה שעון השעה היא '+T(h,m)+'? 👀',two:true,pic:true,opts:opts,ok:fmt(h,m),hint:'קודם מצאי את המחוג הארוך: הוא צריך להצביע על '+(m/5||12)+' ('+m+' דקות). ואז בדקי את הקצר.'})}
+function cSet(){const t=randTime(true),th=t[0],tm=t[1];
+ return {say:'כווני את המחוגים לשעה <span class="digital" style="font-size:1.4rem;padding:2px 10px">'+fmt(th,tm)+'</span>',html:clockBox(12,0,'sc',280)+'<div class="center" style="color:#5b6390;font-size:.95rem">גררי את המחוגים, או השתמשי בכפתורים 👇</div><div class="btnrow"><button class="fine" data-f="h-">שעה −</button><button class="fine" data-f="h+">שעה +</button><button class="fine" data-f="m-">דקה −</button><button class="fine" data-f="m+">דקה +</button><button class="fine" data-f="m5">+5 דקות</button></div><div class="btnrow"><button class="act" id="chk">בדקי ✓</button></div>',
+ setup:(el,api)=>{let h=12,m=0,which='m';const svg=el.querySelector('#sc');
+  const draw=()=>{const hp=CP(52,((h%12)+m/60)*30),mp=CP(84,m*6);const H=el.querySelector('#sch'),M=el.querySelector('#scm');H.setAttribute('x2',n1(hp[0]));H.setAttribute('y2',n1(hp[1]));M.setAttribute('x2',n1(mp[0]));M.setAttribute('y2',n1(mp[1]))};
+  const ang=p=>{let a=Math.atan2(p.x-120,120-p.y)*180/Math.PI;if(a<0)a+=360;return a};
+  const setM=nm=>{nm=(nm+60)%60;if(m>=45&&nm<15)h=h%12+1;else if(m<15&&nm>=45)h=(h+10)%12+1;if(nm!==m)snd.tick();m=nm;draw()};
+  const start=p=>{if(api.done())return;const d=Math.sqrt((p.x-120)*(p.x-120)+(p.y-120)*(p.y-120));const a=ang(p);const ha=((h%12)+m/60)*30,ma=m*6;const diff=(x,y)=>{const z=Math.abs(x-y)%360;return Math.min(z,360-z)};which=d>66?'m':(diff(a,ha)<=diff(a,ma)?'h':'m');move(p)};
+  const move=p=>{if(api.done())return;const a=ang(p);if(which==='m')setM(Math.round(a/6)%60);else{const nh=Math.round((a-m/2)/30);const v=((nh%12)+12)%12||12;if(v!==h){h=v;snd.tick();draw()}}};
+  cleanup.push(draggable(svg,start,move));draw();
+  el.querySelectorAll('.fine').forEach(b=>b.onclick=()=>{if(api.done())return;const f=b.dataset.f;snd.tap();if(f==='h+')h=h%12+1;if(f==='h-')h=(h+10)%12+1;if(f==='m+')setM(m+1);if(f==='m-')setM(m-1);if(f==='m5')setM(m+5);draw()});
+  el.querySelector('#chk').onclick=()=>{if(api.done())return;snd.tap();const hOk=h%12===th%12,mOk=m===tm;
+   if(hOk&&mOk)api.ok('השעון מראה '+T(th,tm)+' – מושלם!');else api.bad(!mOk?'המחוג <b style="color:#2563eb">הארוך</b> צריך להצביע על הדקות: '+tm+' דקות'+(tm%5===0?' = המספר '+(tm/5||12):' – בין '+(Math.floor(tm/5)||12)+' ל-'+(Math.floor(tm/5)+1)):'הדקות מצוינות! עכשיו המחוג <b style="color:#e11d48">הקצר</b> צריך להיות ליד '+th+(tm>=30?' (קצת אחריו, בדרך ל-'+(th%12+1)+')':''))}}}}
+const DUR=[['רבע שעה',15],['חצי שעה',30],['45 דקות',45],['שעה',60],['שעה ורבע',75],['שעה וחצי',90],['שעתיים',120]];
+const KIDS=['מיכל','נועה','תמר','שירה','הדס','אביגיל','רחלי','יעל'];
+const ACTS=[['קראה ספר','📖'],['שיחקה בכדור','⚽'],['אפתה עוגה','🎂'],['ציירה ציור','🎨'],['שחתה בבריכה','🏊'],['הכינה שיעורי בית','✏️'],['בנתה מגדל לגו','🧱']];
+const addMin=(h,m,d)=>{let t=(h%12)*60+m+d;t=((t%720)+720)%720;let hh=Math.floor(t/60);return [hh===0?12:hh,t%60]};
+function cDurEnd(){const h=R(1,8),m=pick([0,0,15,30,45]);const d=pick(DUR);const e=addMin(h,m,d[1]);const k=pick(KIDS),a=pick(ACTS);
+ const c=[e];const add=x=>{if(!c.some(y=>y[0]===x[0]&&y[1]===x[1]))c.push(x)};[addMin(h,m,d[1]+30),addMin(h,m,d[1]-15),addMin(h,m,d[1]+60),addMin(h,m,d[1]-30),addMin(h,m,d[1]+15)].forEach(add);
+ return mc({say:a[1]+' '+k+' '+a[0]+'. היא התחילה בשעה '+T(h,m)+' ו'+a[0].split(' ')[0]+' במשך <b>'+d[0]+'</b>. מתי היא סיימה?',top:clockBox(h,m,null,200),two:true,opts:c.slice(0,4).map(q=>({t:'<span class="digital">'+fmt(q[0],q[1])+'</span>',v:fmt(q[0],q[1])})),ok:fmt(e[0],e[1]),hint:d[0]+' = '+d[1]+' דקות. הוסיפי אותן לשעת ההתחלה '+T(h,m)+' ⏩',hint2:'שעה = 60 דקות, חצי שעה = 30, רבע שעה = 15'})}
+function cDurLen(){const h=R(1,8),m=pick([0,15,30,45]);const d=pick(DUR);const e=addMin(h,m,d[1]);const k=pick(KIDS),a=pick(ACTS);const others=shuffle(DUR.filter(x=>x[0]!==d[0])).slice(0,3);
+ return mc({say:a[1]+' '+k+' '+a[0]+' משעה '+T(h,m)+' עד שעה '+T(e[0],e[1])+'. כמה זמן זה נמשך?',two:true,opts:[d].concat(others).map(q=>({t:q[0],v:q[0]})),ok:d[0],hint:'ספרי מ-'+T(h,m)+' קדימה: כמה דקות עד '+T(e[0],e[1])+'? 🕐',hint2:'60 דקות = שעה, 30 = חצי שעה, 15 = רבע שעה'})}
+function cBasics(){const q=pick([['בשעה אחת',60],['בחצי שעה',30],['ברבע שעה',15],['בשלושה רבעי שעה',45],['בשעתיים',120]]);const all=[60,30,15,45,120,100,50];const o=shuffle([q[1]].concat(shuffle(all.filter(x=>x!==q[1])).slice(0,3)));
+ return mc({say:'כמה דקות יש '+q[0]+'? ⏱️',two:true,opts:o.map(x=>({t:x+' דקות',v:x})),ok:q[1],hint:'בשעה שלמה יש 60 דקות. חצי מ-60 הוא 30, ורבע מ-60 הוא 15.'})}
+function cConvA(){const two=Math.random()<.35;const x=R(5,55);const base=two?120:60;
+ return keypad({say:'השלימי בעזרת המקלדת 🔢',parts:[(two?'בשעתיים':'בשעה')+' ו-'+x+' דקות יש ',{a:base+x},' דקות.'],hint:(two?'בשעתיים יש 120 דקות':'בשעה יש 60 דקות')+'. עכשיו חברי: '+base+' + '+x+' = ?',x:base+' + '+x+' = '+(base+x)+' דקות'})}
+function cConvB(){const h=R(1,3),m=R(1,55);const N=h*60+m;
+ return keypad({say:'השלימי בעזרת המקלדת 🔢 (אפשר לגעת בכל משבצת)',parts:[N+' דקות הן ',{a:h},' שעות ו-',{a:m},' דקות.'],hint:'כמה פעמים 60 נכנס ב-'+N+'? 60, 120, 180… מה שנשאר – אלה הדקות.',x:N+' = '+(h*60)+' + '+m+' → '+h+' שעות ו-'+m+' דקות'})}
+
+// ================= תחנות =================
+const ST={
+ g1:{p:'g',t:'מה זו זווית?',e:'📐',b:'מגלת הזוויות',g:[gIsAngle,gParts,gNames,gIsAngle,gParts,gIsAngle]},
+ g2:{p:'g',t:'סוגי זוויות',e:'🔺',b:'מומחית סוגי הזוויות',g:[gClassify,gClassify,gReal,gClockAngle,gClassify,gClassify]},
+ g3:{p:'g',t:'בונת הזוויות',e:'🛠️',b:'בונת הזוויות',g:[gBuild,gBuild,gBuildCmp,gBuild,gBuildCmp,gBuild]},
+ g4:{p:'g',t:'השוואת זוויות',e:'⚖️',b:'שופטת הזוויות',g:[gCompare,gCompare,gOrder,gCompare,gOrder,gCompare]},
+ g5:{p:'g',t:'זוויות במצולעים',e:'🔷',b:'חוקרת המצולעים',g:[gTapCorners,gPolyClass,gStatement,gTapCorners,gPolyClass,gStatement]},
+ gx:{p:'g',t:'מבחן אימון – זוויות',e:'🏆',b:'אלופת הזוויות',test:true},
+ c1:{p:'c',t:'מה השעה?',e:'🕐',b:'קוראת השעונים',g:[cRead,cRead,cReadRev,cRead,cReadRev,cRead]},
+ c2:{p:'c',t:'כווני את השעון',e:'🕹️',b:'מכוונת הזמן',g:[cSet,cSet,cSet,cSet,cSet]},
+ c3:{p:'c',t:'כמה זמן עבר?',e:'⏳',b:'מודדת הזמן',g:[cDurEnd,cDurLen,cDurEnd,cDurLen,cDurEnd,cDurEnd]},
+ c4:{p:'c',t:'שעות ודקות',e:'🔢',b:'מחשבת הדקות',g:[cBasics,cConvA,cConvB,cConvA,cConvB,cBasics]},
+ cx:{p:'c',t:'מבחן אימון – שעונים',e:'🏆',b:'אלופת השעונים',test:true}
+};
+const PRAISE=['מעולה! 🌟','יופי של עבודה! 🚀','צדקת! ✨','איזו חכמה! 💡','מושלם! ⭐','נחיתה מוצלחת! 🛸','וואו, ידעת! 🎯'];
+const ALMOST=['כמעט!','ניסיון יפה!','עוד קצת!','את בכיוון!'];
+
+function updHeader(){document.getElementById('starNum').textContent=save.stars;const m=document.getElementById('muteBtn');m.textContent=save.muted?'🔇':'🔊';m.setAttribute('aria-label',save.muted?'הפעלת צלילים':'השתקת צלילים')}
+function clean(){cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[]}
+
+function home(){
+ clean();M=null;
+ const sec=(p,name,sub)=>'<section class="planet"><div class="ph"><div class="orb '+p+'"></div><div><b>'+name+'</b><small>'+sub+'</small></div></div><div class="sts">'+Object.keys(ST).filter(k=>ST[k].p===p).map(k=>{const s=ST[k];return '<button class="st'+(s.test?' test':'')+'" data-k="'+k+'">'+(save.done.indexOf(k)>=0?'<span class="dn">🏅 הושלם</span>':'')+'<span class="e">'+s.e+'</span><b>'+esc(s.t)+'</b></button>'}).join('')+'</div></section>';
+ app.innerHTML='<div class="hero"><div class="rk">🚀</div><h1>משימה בחלל!</h1><p class="lead">רובי הרובוט 🤖 צריך עזרה בשני כוכבים.<br>בחרי משימה – כל הצלחה = כוכב ⭐</p></div>'+sec('g','כוכב הזוויות','חדה, ישרה, קהה ושטוחה')+sec('c','כוכב השעונים','קריאת שעון ומדידת זמן');
+ app.querySelectorAll('.st').forEach(b=>b.onclick=()=>{snd.tap();start(b.dataset.k)});scrollTo(0,0)}
+
+let M=null;
+function start(k){const s=ST[k];let gens;
+ if(s.test){const pool=[];Object.keys(ST).forEach(x=>{if(ST[x].p===s.p&&!ST[x].test)ST[x].g.forEach(g=>{if(pool.indexOf(g)<0)pool.push(g)})});gens=shuffle(pool).concat(shuffle(pool)).slice(0,10)}
+ else gens=shuffle(s.g);
+ M={k:k,s:s,list:gens,i:0,extra:0,stars:0};show()}
+function show(){
+ clean();const gen=M.list[M.i];const t=gen();M.cur={gen:gen,t:t,w:0,done:false};
+ const tot=M.list.length,pct=M.i/tot*100;
+ app.innerHTML='<div class="top"><button class="back" id="back">🛸 למפה</button><div class="track"><div class="fill" style="width:'+pct+'%"></div><span class="rkt" style="right:'+pct+'%">🚀</span></div><span class="moon">🌕</span></div><div class="count">'+esc(M.s.t)+' · משימה '+(M.i+1)+' מתוך '+tot+'</div><div class="robot"><div class="bot" id="bot">🤖</div><div class="bubble" id="bub">'+t.say+'</div></div><div class="card" id="card">'+t.html+'<div id="fb"></div></div>';
+ document.getElementById('back').onclick=()=>{snd.tap();home()};
+ const api={done:()=>M.cur.done,ok:x=>ok(x),bad:(h,h2)=>bad(h,h2)};
+ t.setup(document.getElementById('card'),api);scrollTo(0,0)}
+function ok(x){const c=M.cur;if(c.done)return;c.done=true;save.stars++;M.stars++;persist();updHeader();snd.ok();burst();
+ const b=document.getElementById('bub');b.className='bubble yay';b.innerHTML=PRAISE[Math.floor(Math.random()*PRAISE.length)];
+ document.getElementById('fb').innerHTML='<div class="good">⭐ קיבלת כוכב!'+(x?'<div class="x">'+x+'</div>':'')+'<button class="next" id="next">'+(M.i+1<M.list.length?'למשימה הבאה ←':'סיום המשימה 🚀')+'</button></div>';
+ document.getElementById('next').onclick=()=>{snd.tap();M.i++;if(M.i<M.list.length)show();else finish()}}
+function bad(h,h2){const c=M.cur;c.w++;snd.no();
+ if(c.w===1&&M.extra<4){M.extra++;M.list.push(c.gen);const tr=document.querySelector('.count');if(tr)tr.textContent=M.s.t+' · משימה '+(M.i+1)+' מתוך '+M.list.length;const fb=document.getElementById('fb');if(fb)fb.innerHTML='<div class="more">🔁 בסוף נתרגל עוד אחת כזאת</div>'}
+ const b=document.getElementById('bub');b.className='bubble hint';b.innerHTML='<b>'+ALMOST[Math.floor(Math.random()*ALMOST.length)]+'</b> '+(c.w>=2&&h2?h2:h);
+ const bot=document.getElementById('bot');bot.classList.remove('wig');void bot.offsetWidth;bot.classList.add('wig');return c.w}
+function finish(){clean();if(save.done.indexOf(M.k)<0)save.done.push(M.k);persist();
+ app.innerHTML='<div class="end"><div class="big launch">🚀</div><h2>המשימה הושלמה!</h2><p>אספת '+M.stars+' כוכבים במשימה הזאת ⭐</p><div class="badge">🏅 '+esc(M.s.b)+'</div><p>רובי הרובוט אומר תודה! 🤖💙</p><button class="next" id="h2">🛸 חזרה למפה</button><button class="ghost" id="again">🔄 עוד סיבוב (שאלות חדשות!)</button></div>';
+ document.getElementById('h2').onclick=()=>{snd.tap();home()};const k=M.k;document.getElementById('again').onclick=()=>{snd.tap();start(k)};snd.win();bigBurst();scrollTo(0,0)}
+
+function bag(){snd.tap();const d=document.createElement('div');d.className='modal';
+ d.innerHTML='<div class="sheet" role="dialog" aria-label="התגים שלי"><h2>⭐ '+save.stars+' כוכבים</h2><div>התגים שאספת במסע:</div><div class="bds">'+Object.keys(ST).map(k=>{const on=save.done.indexOf(k)>=0;return '<div class="bd '+(on?'on':'off')+'"><span class="e">'+(on?'🏅':ST[k].e)+'</span>'+esc(ST[k].b)+'</div>'}).join('')+'</div><button class="next" id="cl">סגירה</button><button class="reset" id="rs">איפוס התקדמות</button></div>';
+ document.body.appendChild(d);const close=()=>d.remove();d.onclick=e=>{if(e.target===d)close()};d.querySelector('#cl').onclick=close;
+ const r=d.querySelector('#rs');let armed=false;r.onclick=()=>{if(!armed){armed=true;r.textContent='בטוח? לחצי שוב כדי למחוק כוכבים ותגים';return}save.stars=0;save.done=[];persist();updHeader();close();if(!M)home()}}
+
+document.getElementById('starBtn').onclick=bag;
+document.getElementById('muteBtn').onclick=()=>{save.muted=!save.muted;persist();updHeader();snd.tap()};
+updHeader();home();
+// לבדיקות
+})();
+</script>
+</body>
+</html>
